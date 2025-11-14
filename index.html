@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Tenun Pringgasela — Toko Online (Statis)</title>
+    <meta name="description"
+        content="Toko online tenun Desa Pringgasela - statis, responsive, dengan keranjang dan checkout via WhatsApp" />
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body {
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .badge {
+            background: linear-gradient(90deg, #f59e0b, #ec4899);
+            color: white;
+        }
+
+        .hero-bg {
+            background: linear-gradient(135deg, #f59e0b20, #ec489920);
+        }
+
+        /* Background foto Desa Pringgasela */
+        body {
+            -webkit-font-smoothing: antialiased;
+            background: url('https://1.bp.blogspot.com/-qYBnXPfNWLQ/U8tASOE8nvI/AAAAAAAAAXI/mGW-aB0GTp0/s1600/amaq_teganang_lombok_gedogan_songket_pringgasela-12.jpg')
+                center/cover no-repeat fixed;
+        }
+
+        /* ================================
+           ANIMASI CARD PRODUK
+        ================================= */
+
+        .card-animate {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all .5s ease;
+        }
+
+        .card-animate.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .card-hover {
+            transition: transform .3s ease, box-shadow .3s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, .15);
+        }
+
+        /* Cart panel animation */
+        #cartPanel {
+            transform-origin: bottom right;
+        }
+    </style>
+</head>
+
+<body class="bg-amber-50 text-slate-800 antialiased">
+
+    <!-- HEADER -->
+    <header class="fixed top-0 left-0 w-full bg-white/70 backdrop-blur-sm z-40 shadow">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-amber-700 text-white flex items-center justify-center font-bold">
+                    TP
+                </div>
+                <div>
+                    <div class="text-sm font-semibold">Tenun Pringgasela</div>
+                    <div class="text-xs text-slate-500">Desa Pringgasela — Produk Lokal</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <button id="btnCart" class="relative bg-white px-3 py-2 rounded shadow flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 7M7 13l-2 5h13" />
+                    </svg>
+                    <span id="cartCount" class="text-sm font-medium">0</span>
+                </button>
+                <a id="btnWAHeader" href="#" class="bg-emerald-500 text-white px-3 py-2 rounded shadow text-sm">Chat
+                    WA</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="pt-20 max-w-5xl mx-auto px-4">
+
+        <!-- HERO -->
+        <section
+            class="hero-bg grid lg:grid-cols-2 gap-6 items-center bg-white rounded-xl p-6 shadow relative overflow-hidden">
+            <div>
+                <div class="badge inline-block px-3 py-1 rounded-full text-xs font-semibold">Koleksi Pringgasela</div>
+                <h1 class="mt-4 text-2xl sm:text-3xl font-extrabold">Tenun Pringgasela — Karya Pengrajin Lokal</h1>
+                <p class="mt-3 text-slate-600">Dukungan untuk pengrajin lokal Desa Pringgasela. Pilih produk, masukkan
+                    ke keranjang, dan checkout lewat WhatsApp. Mudah, cepat, tanpa akun.</p>
+
+                <div class="mt-4 flex gap-3">
+                    <button id="scrollProducts" class="bg-amber-700 text-white px-4 py-2 rounded">Lihat Produk</button>
+                    <a href="#stories" class="px-4 py-2 border rounded">Cerita Pengrajin</a>
+                </div>
+            </div>
+
+            <div class="rounded-lg overflow-hidden shadow relative">
+                <img src="https://i0.wp.com/andyhardiyanti.com/wp-content/uploads/2017/02/kain-tenun-desa-pringgasela-010.jpg?w=1000&ssl=1"
+                    alt="Tenun" class="w-full h-52 object-cover sm:h-64">
+            </div>
+
+            <div class="absolute -top-10 -right-10 w-48 h-48 rounded-full opacity-30"
+                style="background:linear-gradient(90deg,#f59e0b,#ec4899);"></div>
+        </section>
+
+        <!-- PRODUCTS -->
+        <section id="products" class="mt-8">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold">Katalog Produk</h2>
+                <div class="text-sm text-slate-500">Jumlah item: <span id="productCount">0</span></div>
+            </div>
+
+            <div id="productGrid"
+                class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- CART SIDEPANEL -->
+        <aside id="cartPanel"
+            class="fixed right-4 bottom-4 w-full max-w-sm transition-transform duration-300 z-50 translate-y-full opacity-0 pointer-events-none">
+            <div class="bg-white rounded-xl shadow-lg p-4">
+                <div class="flex items-center justify-between">
+                    <div class="font-semibold">Keranjang</div>
+                    <button id="closeCart" class="text-slate-500">✕</button>
+                </div>
+                <div id="cartItems" class="mt-3 space-y-3 max-h-64 overflow-auto"></div>
+
+                <div class="mt-4 border-t pt-3">
+                    <div class="flex items-center justify-between">
+                        <div>Total</div>
+                        <div id="cartTotal" class="font-bold">Rp 0</div>
+                    </div>
+
+                    <div class="mt-3 flex gap-2">
+                        <button id="checkoutWA"
+                            class="flex-1 bg-emerald-500 text-white px-3 py-2 rounded">Checkout WA</button>
+                        <button id="clearCart" class="flex-1 bg-slate-200 rounded">Kosongkan</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- STORIES -->
+        <section id="stories" class="mt-10 bg-white rounded-xl p-6 shadow">
+            <h3 class="text-lg font-bold">Cerita Pengrajin Pringgasela</h3>
+            <p class="mt-3 text-slate-600">Desa Pringgasela terkenal dengan motif tenun khasnya. Dengan setiap pembelian,
+                sebagian keuntungan disalurkan ke komunitas.</p>
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="bg-amber-50 p-3 rounded-lg">Ibu Siti — Penenun sejak usia 12 tahun. Fokus pada motif
+                    tradisional.</div>
+                <div class="bg-amber-50 p-3 rounded-lg">Kelompok Tenun Pringgasela — Produksi terbatas, kualitas
+                    premium.</div>
+            </div>
+        </section>
+
+        <!-- CONTACT -->
+        <section id="contact" class="mt-8 mb-12 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white rounded-xl p-4 shadow">
+                <h4 class="font-semibold">Kontak Desa Pringgasela</h4>
+                <div class="mt-2 text-sm text-slate-600">Alamat: Desa Pringgasela, Lombok Timur<br />Jam: Sen-Sab
+                    08:00-17:00</div>
+                <div class="mt-3">
+                    <a id="waFooter" href="#"
+                        class="inline-block bg-emerald-500 text-white px-4 py-2 rounded">Chat via WhatsApp</a>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-4 shadow">
+                <h4 class="font-semibold">Kirim Pesan Cepat</h4>
+                <form id="quickForm" class="mt-2 grid gap-2">
+                    <input name="nama" placeholder="Nama" class="border p-2 rounded" required />
+                    <input name="hp" placeholder="Nomor HP" class="border p-2 rounded" />
+                    <textarea name="pesan" placeholder="Pesan singkat"
+                        class="border p-2 rounded"></textarea>
+
+                    <div class="flex gap-2 mt-2">
+                        <button id="sendQuickWA" type="button"
+                            class="flex-1 bg-emerald-500 text-white px-3 py-2 rounded">Kirim via WA</button>
+                        <button type="reset" class="flex-1 bg-slate-200 rounded">Bersihkan</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- Floating WA -->
+    <a id="fabWA" href="#" class="fixed right-4 bottom-24 bg-emerald-500 p-4 rounded-full shadow z-40"
+        aria-label="Whatsapp">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path
+                d="M20.52 3.478A11.93 11.93 0 0012.01 0C5.373 0 .01 5.373.01 12c0 2.116.55 4.155 1.6 5.95L0 24l6.34-1.64A11.98 11.98 0 0012.01 24c6.63 0 12.01-5.373 12.01-12 0-3.21-1.25-6.21-3.5-8.522zM12.01 21.6c-1.88 0-3.63-.5-5.16-1.44l-.37-.22-3.76.97.99-3.66-.24-.38A9.6 9.6 0 012.41 12c0-5.31 4.31-9.62 9.6-9.62 5.29 0 9.6 4.31 9.6 9.62 0 5.3-4.31 9.62-9.6 9.62z" />
+        </svg>
+    </a>
+
+    <script>
+        /* PRODUK */
+        const PRODUCTS = [
+            { id: 'p1', title: 'Selendang Tenun Pringgasela', price: 250000, img: 'https://tse3.mm.bing.net/th/id/OIP.Rh0MSkCMYTnc0dPZX-IZBwHaDg?pid=Api&P=0&h=180' },
+            { id: 'p2', title: 'Kain Tenun Motif A', price: 420000, img: 'https://images.bisnis.com/posts/2021/05/26/1398074/20210525_113755-1.jpg' },
+            { id: 'p3', title: 'Taplak Tenun Kecil', price: 180000, img: 'https://down-id.img.susercontent.com/file/afefa29e6ffcc5a3061c5701a91ca214' }
+        ];
+
+        const WA_NUMBER = '6282280604622';
+
+        function formatRupiah(n) {
+            return 'Rp ' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
+        const productGrid = document.getElementById('productGrid');
+        const productCountEl = document.getElementById('productCount');
+        productCountEl.innerText = PRODUCTS.length;
+
+        /* ===========
+           RENDER PRODUK (dengan animasi)
+        =========== */
+
+        function renderProducts() {
+            productGrid.innerHTML = PRODUCTS.map((p, i) => `
+                <article class="card-animate card-hover bg-white rounded-xl overflow-hidden shadow">
+                    <img src="${p.img}" alt="${p.title}" class="w-full h-44 object-cover" loading="lazy">
+                    <div class="p-3">
+                        <h4 class="font-semibold">${p.title}</h4>
+                        <div class="text-sm text-slate-600 mt-1">${formatRupiah(p.price)}</div>
+                        <div class="mt-3 flex gap-2">
+                            <button class="addBtn flex-1 bg-amber-700 text-white px-3 py-2 rounded" data-id="${p.id}">Tambah</button>
+                            <button class="viewBtn flex-1 border px-3 py-2 rounded" data-id="${p.id}">Detail</button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+
+            /* ANIMASI MUNCUL SATU PER SATU */
+            setTimeout(() => {
+                document.querySelectorAll(".card-animate").forEach((el, i) => {
+                    setTimeout(() => el.classList.add("show"), 120 * i);
+                });
+            }, 50);
+        }
+
+        renderProducts();
+
+        /* ======================
+           KERANJANG
+        ====================== */
+
+        let CART = JSON.parse(localStorage.getItem('tp_cart') || '{}');
+
+        function saveCart() {
+            localStorage.setItem('tp_cart', JSON.stringify(CART));
+            updateCartUI();
+        }
+
+        function addToCart(id, qty = 1) {
+            CART[id] = (CART[id] || 0) + qty;
+            saveCart();
+        }
+
+        function removeFromCart(id) {
+            delete CART[id];
+            saveCart();
+        }
+
+        function clearCart() {
+            CART = {};
+            saveCart();
+        }
+
+        function cartItemsArray() {
+            return Object.entries(CART).map(([id, qty]) => {
+                const p = PRODUCTS.find(x => x.id === id);
+                return { ...p, qty, subtotal: p.price * qty };
+            });
+        }
+
+        function cartTotal() {
+            return cartItemsArray().reduce((s, i) => s + i.subtotal, 0);
+        }
+
+        const cartPanel = document.getElementById('cartPanel');
+        const cartItemsEl = document.getElementById('cartItems');
+        const cartTotalEl = document.getElementById('cartTotal');
+        const cartCountEl = document.getElementById('cartCount');
+
+        function openCart() {
+            cartPanel.classList.remove('translate-y-full', 'opacity-0', 'pointer-events-none');
+            cartPanel.classList.add('translate-y-0', 'opacity-100');
+        }
+
+        function closeCart() {
+            cartPanel.classList.add('translate-y-full', 'opacity-0', 'pointer-events-none');
+            cartPanel.classList.remove('translate-y-0', 'opacity-100');
+        }
+
+        function updateCartUI() {
+            const items = cartItemsArray();
+            cartItemsEl.innerHTML = items.length ? items.map(it => `
+                <div class="flex items-center gap-3">
+                    <img src="${it.img}" class="w-12 h-12 object-cover rounded" />
+                    <div class="flex-1">
+                        <div class="font-medium text-sm">${it.title}</div>
+                        <div class="text-xs text-slate-500">${formatRupiah(it.price)} x ${it.qty}</div>
+                    </div>
+                    <div class="text-sm font-semibold">${formatRupiah(it.subtotal)}</div>
+                    <button class="ml-2 text-sm text-rose-500 removeBtn" data-id="${it.id}">Hapus</button>
+                </div>
+            `).join('') : '<div class="text-sm text-slate-500">Keranjang kosong</div>';
+
+            cartTotalEl.innerText = formatRupiah(cartTotal());
+            cartCountEl.innerText = Object.values(CART).reduce((s, v) => s + v, 0);
+
+            if (Object.keys(CART).length === 0) closeCart();
+        }
+
+        /* EVENT LISTENER */
+        document.getElementById('btnCart').addEventListener('click', openCart);
+        document.getElementById('closeCart').addEventListener('click', closeCart);
+
+        productGrid.addEventListener('click', e => {
+            if (e.target.classList.contains('addBtn')) {
+                addToCart(e.target.dataset.id, 1);
+                updateCartUI();
+                openCart();
+            }
+            if (e.target.classList.contains('viewBtn')) {
+                const p = PRODUCTS.find(x => x.id === e.target.dataset.id);
+                alert(p.title + '\n' + formatRupiah(p.price));
+            }
+        });
+
+        cartItemsEl.addEventListener('click', e => {
+            if (e.target.classList.contains('removeBtn')) {
+                removeFromCart(e.target.dataset.id);
+                updateCartUI();
+            }
+        });
+
+        document.getElementById('clearCart').addEventListener('click', () => {
+            if (confirm('Kosongkan keranjang?')) {
+                clearCart();
+                updateCartUI();
+            }
+        });
+
+        document.getElementById('checkoutWA').addEventListener('click', () => {
+            const items = cartItemsArray();
+            if (!items.length) {
+                alert('Keranjang kosong');
+                return;
+            }
+
+            let lines = ['Pesanan dari Tenun Pringgasela:'];
+            items.forEach(it => lines.push(`- ${it.title} x ${it.qty} = ${formatRupiah(it.subtotal)}`));
+            lines.push('Total: ' + formatRupiah(cartTotal()));
+            lines.push('Nama: ');
+            lines.push('Alamat: ');
+            lines.push('Catatan: ');
+
+            const text = encodeURIComponent(lines.join('\n'));
+            window.open('https://wa.me/' + WA_NUMBER + '?text=' + text, '_blank');
+        });
+
+        /* WA KONTak & FORM */
+        document.getElementById('sendQuickWA').addEventListener('click', () => {
+            const f = new FormData(document.getElementById('quickForm'));
+            const t = encodeURIComponent(`Pesan cepat dari ${f.get('nama')} (${f.get('hp') || '-'})\n${f.get('pesan')}`);
+            window.open('https://wa.me/' + WA_NUMBER + '?text=' + t, '_blank');
+        });
+
+        ['btnWAHeader', 'waFooter', 'fabWA'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('click', e => {
+                e.preventDefault();
+                window.open('https://wa.me/' + WA_NUMBER + '?text=' +
+                    encodeURIComponent('Halo, saya ingin tanya tentang Tenun Pringgasela.'), '_blank');
+            });
+        });
+
+        document.getElementById('scrollProducts').addEventListener('click', () => {
+            document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        updateCartUI();
+    </script>
+</body>
+
+</html>
